@@ -1,0 +1,32 @@
+{
+  "executive_summary": "Automated analysis (score-based): 20 cases executed against udsim. 0 crash(es), 0 positive response(s), 15 interesting case(s). Max severity score: 8/10.",
+  "severity_rating": "HIGH",
+  "key_findings": [
+    "[score=8] Case 2 (length_confusion on SecurityAccess): payload=27 01 FF 00 00 00 status=FAIL \u2014 Security NRC 0x35 (invalidKey) \u2014 security boundary reached.",
+    "[score=8] Case 4 (sequence_breaking on SecurityAccess): payload=27 FE FF status=FAIL \u2014 Security NRC 0x35 (invalidKey) \u2014 security boundary reached.",
+    "[score=8] Case 6 (length_confusion on SecurityAccess): payload=27 01 00 00 00 status=FAIL \u2014 Security NRC 0x35 (invalidKey) \u2014 security boundary reached.",
+    "[score=8] Case 7 (sequence_breaking on SecurityAccess): payload=27 02 01 FF status=FAIL \u2014 Security NRC 0x35 (invalidKey) \u2014 security boundary reached.",
+    "[score=8] Case 10 (sequence_breaking on SecurityAccess): payload=27 02 01 status=FAIL \u2014 Security NRC 0x35 (invalidKey) \u2014 security boundary reached.",
+    "[score=8] Case 15 (sequence_breaking on SecurityAccess): payload=27 03 02 01 status=FAIL \u2014 Security NRC 0x35 (invalidKey) \u2014 security boundary reached.",
+    "[score=8] Case 17 (sequence_breaking on SecurityAccess): payload=27 02 status=FAIL \u2014 Security NRC 0x35 (invalidKey) \u2014 security boundary reached.",
+    "[score=8] Case 19 (smart_mutation on SecurityAccess): payload=27 65 23 status=FAIL \u2014 Security NRC 0x35 (invalidKey) \u2014 security boundary reached.",
+    "[score=7] Case 1 (semantic_attack on WriteDataByIdentifier): payload=2E F3 04 00 status=NO_RESPONSE \u2014 Server silent within ISO-TP window \u2014 possible resource exhaustion, state-machine hang, or silent discard of potentially dangerous frame.",
+    "[score=7] Case 3 (semantic_attack on WriteDataByIdentifier): payload=2E 01 F2 03 status=NO_RESPONSE \u2014 Server silent within ISO-TP window \u2014 possible resource exhaustion, state-machine hang, or silent discard of potentially dangerous frame."
+  ],
+  "attack_surface_analysis": "Target udsim exposed 3 UDS service(s) over vcan0 (TX=0x7E0, RX=0x7E8). 5 request(s) returned NRC 0x31 (requestOutOfRange). 8 request(s) triggered security NRCs (0x33/0x35/0x36), indicating active SecurityAccess enforcement.",
+  "can_bus_observations": "CAN bus remained stable throughout the session. 7 frame(s) received no ISO-TP response within the configured timeout window \u2014 these may indicate unimplemented services, session-state guards, or intermittent ECU processing delays.",
+  "most_dangerous_payloads": [
+    "27 01 FF 00 00 00 [score=8, FAIL]",
+    "27 FE FF [score=8, FAIL]",
+    "27 01 00 00 00 [score=8, FAIL]",
+    "27 02 01 FF [score=8, FAIL]",
+    "27 02 01 [score=8, FAIL]"
+  ],
+  "recommended_followup": [
+    "Re-run NO_RESPONSE/TIMEOUT cases with --isotp-retries 2 --timeout 4.0 to distinguish genuine server silence from dropped frames",
+    "Follow up NRC 0x35 SecurityAccess cases: send step-1 (0x27 0x01) first, capture seed, compute correct key, send step-2",
+    "Test WriteDataByIdentifier (0x2E) after opening programmingSession (0x10 0x02) \u2014 most write DIDs require extended session",
+    "Enumerate RoutineControl IDs from 0xFF00 downward; OEM routines are commonly in the 0xE000-0xFF00 range",
+    "Verify NRC 0x31 cases with known-implemented DIDs (VIN=0xF190, serial=0xF18C) to confirm service boundaries"
+  ]
+}

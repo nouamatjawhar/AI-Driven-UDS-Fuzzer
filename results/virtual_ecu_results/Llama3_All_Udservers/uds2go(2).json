@@ -1,0 +1,32 @@
+{
+  "executive_summary": "Automated analysis (score-based): 20 cases executed against uds2go. 0 crash(es), 0 positive response(s), 20 interesting case(s). Max severity score: 7/10.",
+  "severity_rating": "MEDIUM",
+  "key_findings": [
+    "[score=7] Case 1 (semantic_attack on WriteDataByIdentifier): payload=2E FF FF F0 status=NO_RESPONSE \u2014 Server silent within ISO-TP window \u2014 possible resource exhaustion, state-machine hang, or silent discard of potentially dangerous frame.",
+    "[score=7] Case 3 (semantic_attack on WriteDataByIdentifier): payload=2E F1 02 03 status=NO_RESPONSE \u2014 Server silent within ISO-TP window \u2014 possible resource exhaustion, state-machine hang, or silent discard of potentially dangerous frame.",
+    "[score=7] Case 6 (semantic_attack on WriteDataByIdentifier): payload=2E 01 02 F3 status=NO_RESPONSE \u2014 Server silent within ISO-TP window \u2014 possible resource exhaustion, state-machine hang, or silent discard of potentially dangerous frame.",
+    "[score=7] Case 9 (semantic_attack on WriteDataByIdentifier): payload=2E 01 F2 03 status=NO_RESPONSE \u2014 Server silent within ISO-TP window \u2014 possible resource exhaustion, state-machine hang, or silent discard of potentially dangerous frame.",
+    "[score=7] Case 18 (semantic_attack on WriteDataByIdentifier): payload=2E 01 8C 00 status=NO_RESPONSE \u2014 Server silent within ISO-TP window \u2014 possible resource exhaustion, state-machine hang, or silent discard of potentially dangerous frame.",
+    "[score=5] Case 2 (sequence_breaking on SecurityAccess): payload=27 FF 01 status=NO_RESPONSE \u2014 Server silent within ISO-TP window \u2014 possible resource exhaustion, state-machine hang, or silent discard of potentially dangerous frame.",
+    "[score=5] Case 4 (length_confusion on SecurityAccess): payload=27 01 02 03 00 00 00 status=NO_RESPONSE \u2014 Server silent within ISO-TP window \u2014 possible resource exhaustion, state-machine hang, or silent discard of potentially dangerous frame.",
+    "[score=5] Case 5 (length_confusion on SecurityAccess): payload=27 01 02 00 00 00 status=NO_RESPONSE \u2014 Server silent within ISO-TP window \u2014 possible resource exhaustion, state-machine hang, or silent discard of potentially dangerous frame.",
+    "[score=5] Case 7 (sequence_breaking on ReadDataByIdentifier): payload=22 FE FF FD status=NO_RESPONSE \u2014 Server silent within ISO-TP window \u2014 possible resource exhaustion, state-machine hang, or silent discard of potentially dangerous frame.",
+    "[score=5] Case 8 (sequence_breaking on ReadDataByIdentifier): payload=22 02 01 status=NO_RESPONSE \u2014 Server silent within ISO-TP window \u2014 possible resource exhaustion, state-machine hang, or silent discard of potentially dangerous frame."
+  ],
+  "attack_surface_analysis": "Target uds2go exposed 3 UDS service(s) over vcan0 (TX=0x600, RX=0x608). 0 request(s) returned NRC 0x31 (requestOutOfRange). 0 request(s) triggered security NRCs (0x33/0x35/0x36), indicating active SecurityAccess enforcement.",
+  "can_bus_observations": "CAN bus remained stable throughout the session. 20 frame(s) received no ISO-TP response within the configured timeout window \u2014 these may indicate unimplemented services, session-state guards, or intermittent ECU processing delays.",
+  "most_dangerous_payloads": [
+    "2E FF FF F0 [score=7, NO_RESPONSE]",
+    "2E F1 02 03 [score=7, NO_RESPONSE]",
+    "2E 01 02 F3 [score=7, NO_RESPONSE]",
+    "2E 01 F2 03 [score=7, NO_RESPONSE]",
+    "2E 01 8C 00 [score=7, NO_RESPONSE]"
+  ],
+  "recommended_followup": [
+    "Re-run NO_RESPONSE/TIMEOUT cases with --isotp-retries 2 --timeout 4.0 to distinguish genuine server silence from dropped frames",
+    "Follow up NRC 0x35 SecurityAccess cases: send step-1 (0x27 0x01) first, capture seed, compute correct key, send step-2",
+    "Test WriteDataByIdentifier (0x2E) after opening programmingSession (0x10 0x02) \u2014 most write DIDs require extended session",
+    "Enumerate RoutineControl IDs from 0xFF00 downward; OEM routines are commonly in the 0xE000-0xFF00 range",
+    "Verify NRC 0x31 cases with known-implemented DIDs (VIN=0xF190, serial=0xF18C) to confirm service boundaries"
+  ]
+}

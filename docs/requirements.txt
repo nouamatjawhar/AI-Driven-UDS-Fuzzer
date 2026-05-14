@@ -1,0 +1,10 @@
+# UDS LLM Fuzzer — Python dependencies
+# Install with: pip install -r requirements.txt
+# HTTP client for Ollama REST API (no API key required)
+requests>=2.31.0
+# CAN bus interface (socketcand driver for Windows→Kali bridge)
+python-can>=4.3.0
+# ISO-TP (ISO 15765-2) pure-Python implementation
+can-isotp>=2.0.7
+# Word report generation
+python-docx>=1.1
